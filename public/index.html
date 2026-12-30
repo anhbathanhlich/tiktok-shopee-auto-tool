@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auto Post Studio — TikTok & Shopee</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --bg-glow: radial-gradient(circle at 15% 0%, rgba(254, 44, 85, 0.12), transparent 40%),
+                 radial-gradient(circle at 85% 10%, rgba(37, 244, 238, 0.08), transparent 35%);
+      --card: rgba(20, 24, 34, 0.92);
+      --card-solid: #141822;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hover: rgba(255, 255, 255, 0.16);
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --primary: #fe2c55;
+      --primary-hover: #e11d48;
+      --accent: #25f4ee;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --input-bg: #0d1018;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 20px 64px;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary), #ff6b81);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(254, 44, 85, 0.35);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.18s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--border-hover);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary), #e11d48);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(254, 44, 85, 0.3);
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(12px);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card-header h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-success { background: rgba(16, 185, 129, 0.14); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.25); }
+    .badge-warning { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.25); }
+    .badge-danger { background: rgba(239, 68, 68, 0.14); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.25); }
+    .badge-muted { background: rgba(156, 163, 175, 0.12); color: var(--muted); border: 1px solid rgba(255, 255, 255, 0.08); }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="datetime-local"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 13px;
+      font-size: 13.5px;
+      outline: none;
+      margin-bottom: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input[type="datetime-local"] {
+      color-scheme: dark;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 244, 238, 0.1);
+    }
+    textarea { resize: vertical; min-height: 86px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #e11d48);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(254, 44, 85, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #ff3b63, var(--primary-hover));
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--border-hover);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.25); }
+    .btn-sm { padding: 7px 11px; font-size: 12px; border-radius: 9px; }
+
+    /* Dropzone + Video Preview */
+    .dropzone {
+      border: 2px dashed rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--input-bg);
+      margin-bottom: 14px;
+      transition: all 0.18s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(37, 244, 238, 0.04);
+    }
+    .dropzone p { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+    .dropzone strong { color: var(--text); font-size: 14px; }
+
+    .video-preview-wrap {
+      margin-bottom: 14px;
+      background: #000;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .video-preview-wrap video {
+      width: 100%;
+      max-height: 260px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .note-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .account-info {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+    .account-info div { margin-bottom: 5px; word-break: break-all; }
+    .account-info div:last-child { margin-bottom: 0; }
+    .account-info span { color: var(--muted); }
+
+    /* Lists */
+    .post-list, .music-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .post-item, .music-card {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      transition: border-color 0.15s;
+    }
+    .post-item:hover, .music-card:hover {
+      border-color: var(--border-hover);
+    }
+    .post-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .post-title { font-weight: 600; font-size: 14px; }
+    .post-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .post-progress { font-size: 12.5px; color: #d1d5db; }
+    .post-error { font-size: 12.5px; color: #fca5a5; margin-top: 4px; }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    details summary {
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-bottom: 10px;
+      user-select: none;
+      font-weight: 600;
+    }
+    details summary:hover { color: var(--text); }
+
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #181d29;
+      border: 1px solid var(--border-hover);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo">🎬</div>
+        <div>
+          <h1>Auto Post Studio</h1>
+          <p>Đăng video TikTok tự động • Kho nhạc cá nhân • Hẹn giờ thông minh</p>
+        </div>
+      </div>
+      <div id="headerStatus">
+        <span class="badge badge-muted">Đang kiểm tra...</span>
+      </div>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('tiktok', this)">🎬 TikTok Studio</button>
+      <button class="tab-btn" onclick="switchTab('music', this)">🎵 Kho Nhạc Cá Nhân</button>
+      <button class="tab-btn" onclick="switchTab('shopee', this)">🛍️ Shopee & Giỏ Hàng (Giai đoạn 2)</button>
+    </div>
+
+    <!-- TAB TIKTOK STUDIO -->
+    <div id="tab-tiktok">
+      <div class="grid">
+        <!-- Cột trái -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>1. Tài khoản TikTok</h2>
+              <span id="connBadge" class="badge badge-muted">Chưa kết nối</span>
+            </div>
+
+            <div class="note-box">
+              <strong>Chế độ Sandbox:</strong> Tài khoản test cần bật <strong>Tài khoản riêng tư</strong> trong app TikTok và đăng ở chế độ <strong>Riêng tư (SELF_ONLY)</strong>.
+            </div>
+
+            <div id="accountBox" class="account-info hidden">
+              <div><span>Open ID:</span> <strong id="openIdText">-</strong></div>
+              <div><span>Quyền (Scope):</span> <span id="scopeText">-</span></div>
+              <div><span>Lưu lúc:</span> <span id="savedAtText">-</span></div>
+            </div>
+
+            <div class="row-actions" style="margin-bottom: 14px;">
+              <button id="loginBtn" class="btn btn-primary" onclick="startTikTokLogin()">
+                🔗 Kết nối tài khoản TikTok
+              </button>
+              <button id="logoutBtn" class="btn btn-danger hidden" onclick="logoutTikTok()">
+                Ngắt kết nối
+              </button>
+            </div>
+
+            <div id="manualCallbackBox" style="margin-bottom: 14px;">
+              <label for="callbackUrlInput">Dán link sau khi bấm Ủy quyền (Redirect URI)</label>
+              <div style="display:flex; gap:8px;">
+                <input id="callbackUrlInput" type="text" placeholder="https://example.com/callback?code=..." style="margin-bottom:0;" />
+                <button class="btn btn-secondary btn-sm" onclick="submitCallbackUrl()" style="white-space:nowrap;">Xác nhận</button>
+              </div>
+            </div>
+
+            <details>
+              <summary>⚙️ Cài đặt App API (config.json)</summary>
+              <label for="clientKey">Client Key</label>
+              <input id="clientKey" type="text" placeholder="Nhập Client Key" />
+
+              <label for="clientSecret">Client Secret (để trống nếu giữ nguyên)</label>
+              <input id="clientSecret" type="password" placeholder="••••••••••••" />
+
+              <label for="redirectUri">Redirect URI</label>
+              <input id="redirectUri" type="text" placeholder="https://example.com/callback" />
+
+              <label for="geminiKey">Gemini API Key (tùy chọn)</label>
+              <input id="geminiKey" type="password" placeholder="AIza... (để trống nếu giữ nguyên)" />
+
+              <label for="openaiKey">OpenAI API Key (tùy chọn — dùng GPT-4o-mini nhìn video)</label>
+              <input id="openaiKey" type="password" placeholder="sk-... (để trống nếu giữ nguyên)" />
+
+              <label for="appPasswordInput">Mật khẩu khóa Web (tùy chọn — nên đặt khi deploy lên mạng)</label>
+              <input id="appPasswordInput" type="password" placeholder="Để trống nếu giữ nguyên" />
+
+              <button class="btn btn-secondary btn-sm" onclick="saveConfig()">💾 Lưu cấu hình</button>
+            </details>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>2. Tạo bài đăng & Hẹn giờ</h2>
+            </div>
+
+            <div id="dropzone" class="dropzone" onclick="document.getElementById('videoFile').click()">
+              <input id="videoFile" type="file" accept="video/mp4,video/*" class="hidden" onchange="handleFileSelect(this.files[0])" />
+              <div id="dropText">
+                <strong>📁 Chọn hoặc kéo thả video (.mp4) vào đây</strong>
+                <p>Hỗ trợ xem trước video trước khi đưa vào hàng đợi</p>
+              </div>
+            </div>
+
+            <div id="videoPreviewWrap" class="video-preview-wrap hidden">
+              <video id="videoPreviewPlayer" controls muted playsinline></video>
+            </div>
+
+            <div style="background: rgba(37, 244, 238, 0.04); border: 1px solid rgba(37, 244, 238, 0.18); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:13px; font-weight:700; color:#67e8f9;">✨ Trợ lý AI viết Tiêu đề, Mô tả & #</span>
+                <span id="aiModeBadge" class="badge badge-muted">Chế độ mẫu nhanh</span>
+              </div>
+              <input id="aiPrompt" type="text" placeholder="Mô tả video/sản phẩm (vd: Áo thun form rộng 99k, hoặc để trống nếu dùng Gemini nhìn video)" style="margin-bottom:8px;" />
+              <div style="display:flex; gap:8px;">
+                <select id="aiStyle" style="margin-bottom:0;">
+                  <option value="review">Bán hàng / Review thực tế</option>
+                  <option value="sale">Flash Sale / Chốt đơn gấp</option>
+                  <option value="tips">Mẹo hay / Chia sẻ giá trị</option>
+                  <option value="trend">Bắt trend TikTok</option>
+                </select>
+                <button type="button" id="aiSuggestBtn" class="btn btn-secondary btn-sm" onclick="generateAiCaptions()" style="white-space:nowrap;">✨ Tạo 5 gợi ý</button>
+                <button type="button" id="aiToggleBtn" class="btn btn-secondary btn-sm hidden" onclick="toggleAiSuggestions()" style="white-space:nowrap;">🔼 Thu gọn</button>
+              </div>
+              <div id="aiSuggestionsBox" class="hidden" style="margin-top:10px; display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+
+            <label for="postTitle">Tiêu đề, Mô tả & #Hashtag (tối đa 2.200 ký tự)</label>
+            <textarea id="postTitle" placeholder="Ví dụ: Review sản phẩm hot nhất tuần này 🔥 #review #trending #fyp" style="margin-bottom:8px;"></textarea>
+            <div class="row-actions" style="margin-bottom:14px;">
+              <span style="font-size:12px; color:var(--muted);">Thêm nhanh #:</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="appendHashtag('#fyp')">#fyp</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="appendHashtag('#trending')">#trending</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="appendHashtag('#review')">#review</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="appendHashtag('#tiktokshop')">#tiktokshop</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="appendHashtag('#flashsale')">#flashsale</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="appendHashtag('#xuhuong')">#xuhuong</button>
+            </div>
+
+            <label for="postPrivacy">Chế độ hiển thị</label>
+            <select id="postPrivacy">
+              <option value="SELF_ONLY" selected>Riêng tư — Chỉ mình tôi (SELF_ONLY)</option>
+              <option value="MUTUAL_FOLLOW_FRIENDS">Bạn bè (MUTUAL_FOLLOW_FRIENDS) — Cần duyệt App</option>
+              <option value="PUBLIC_TO_EVERYONE">Công khai (PUBLIC_TO_EVERYONE) — Cần duyệt App</option>
+            </select>
+
+            <label for="localMusicSelect">Kho Nhạc Cá Nhân (.mp3 / .mp4)</label>
+            <input id="musicLibraryFile" type="file" accept=".mp3,.mp4,audio/*,video/mp4" class="hidden" onchange="uploadToMusicLibrary(this.files[0]); this.value='';" />
+            <div style="display:flex; gap:8px; margin-bottom: 8px;">
+              <select id="localMusicSelect" onchange="onLocalMusicChange()" style="margin-bottom:0;">
+                <option value="">Không ghép nhạc từ Kho — Giữ nguyên video</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('musicLibraryFile').click()" style="white-space:nowrap;">➕ Thêm (.mp3/.mp4)</button>
+              <button type="button" id="deleteLocalMusicBtn" class="btn btn-danger btn-sm hidden" onclick="deleteLocalMusic()" title="Xóa bài đang chọn">🗑️</button>
+            </div>
+            <div id="localMusicPreviewBox" class="hidden" style="margin-bottom: 12px;">
+              <audio id="localMusicAudio" controls style="width:100%; height:36px;"></audio>
+              <label for="musicMode" style="margin-top:8px;">Cách ghép nhạc vào video</label>
+              <select id="musicMode" style="margin-bottom: 4px;">
+                <option value="replace">Thay âm thanh gốc bằng bài nhạc này</option>
+                <option value="mix">Trộn làm nhạc nền (25%) — Giữ giọng nói gốc</option>
+              </select>
+            </div>
+
+            <details style="margin-bottom: 12px;">
+              <summary>🎵 Hoặc chọn nhạc thương mại TikTok (CML)</summary>
+              <div style="display:flex; gap:8px; margin-bottom: 8px;">
+                <select id="musicSelect" onchange="onMusicChange()" style="margin-bottom:0;">
+                  <option value="">Không dùng nhạc CML</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadTrendingMusic()" style="white-space:nowrap;">🎵 Tải nhạc CML</button>
+              </div>
+              <div id="musicPreviewBox" class="hidden" style="margin-bottom: 8px;">
+                <audio id="musicAudio" controls style="width:100%; height:36px;"></audio>
+              </div>
+            </details>
+
+            <label for="scheduleMode">Thời gian đăng</label>
+            <select id="scheduleMode" onchange="toggleScheduleInput()">
+              <option value="now">Đăng ngay lập tức</option>
+              <option value="later">Hẹn giờ đăng tự động</option>
+            </select>
+
+            <div id="scheduleBox" class="hidden">
+              <label>Chọn nhanh thời gian hẹn</label>
+              <div class="row-actions" style="margin-bottom: 10px;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="setQuickSchedule(1)">+1 phút</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="setQuickSchedule(5)">+5 phút</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="setQuickSchedule(30)">+30 phút</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="setQuickSchedule(60)">+1 giờ</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="setTomorrowMorning()">9:00 sáng mai</button>
+              </div>
+              <label for="scheduledAt">Hoặc chọn ngày giờ chính xác</label>
+              <input id="scheduledAt" type="datetime-local" />
+            </div>
+
+            <button id="submitPostBtn" class="btn btn-primary" style="width: 100%; padding: 12px;" onclick="submitPost()">
+              🚀 Đưa vào hàng đợi đăng
+            </button>
+          </div>
+        </div>
+
+        <!-- Cột phải -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <h2>3. Hàng đợi & Lịch sử đăng bài</h2>
+              <button class="btn btn-secondary btn-sm" onclick="fetchStatus()">🔄 Làm mới</button>
+            </div>
+            <div id="postList" class="post-list">
+              <p style="color: var(--muted); font-size: 13px;">Chưa có bài đăng nào.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB KHO NHẠC -->
+    <div id="tab-music" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>🎵 Kho Nhạc Cá Nhân của bạn</h2>
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('musicLibraryFile').click()">➕ Thêm nhạc (.mp3 / .mp4)</button>
+        </div>
+        <p style="color: var(--muted); font-size: 13px; margin-top: 0;">
+          Mọi file <code>.mp3</code> hoặc <code>.mp4</code> bạn thêm vào sẽ được tự động tách tiếng chuẩn <code>.mp3</code> và lưu vĩnh viễn tại thư mục <code>music-library/</code> để dùng lại cho các lần đăng sau.
+        </p>
+        <div id="musicLibraryGrid" class="music-grid">
+          <p style="color: var(--muted); font-size: 13px;">Kho nhạc đang trống. Hãy bấm "➕ Thêm nhạc (.mp3 / .mp4)" để lưu bài đầu tiên.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB SHOPEE -->
+    <div id="tab-shopee" class="hidden">
+      <div class="card">
+        <div class="card-header">
+          <h2>🛍️ Tích hợp Shopee & Gắn Giỏ Hàng Video (Giai đoạn 2)</h2>
+        </div>
+        <p style="color: var(--muted); font-size: 14px; margin-top: 0;">
+          Khu vực này dành cho giai đoạn mở rộng khi bạn có tài khoản Shop hoạt động:
+        </p>
+        <ul style="color: #d1d5db; font-size: 14px; line-height: 1.8;">
+          <li><strong>Đăng sản phẩm Shopee hàng loạt:</strong> Kết nối <em>Shopee Open Platform (Seller In-House App)</em> qua Partner ID / Partner Key để upload ảnh và gọi <code>v2.product.add_item</code>.</li>
+          <li><strong>Gắn giỏ hàng bán hàng vào Video TikTok:</strong> Khi bạn có tài khoản mở TikTok Shop, tích hợp thêm <em>TikTok Shop Open API</em> (Creator Showcase) hoặc luồng tự động chọn sản phẩm giỏ hàng khi đăng.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="lockScreen" class="hidden" style="position:fixed; inset:0; background:rgba(9,11,16,0.96); backdrop-filter:blur(10px); z-index:999; display:flex; align-items:center; justify-content:center; padding:20px;">
+    <div class="card" style="max-width:380px; width:100%; margin:0; text-align:center;">
+      <h2 style="margin-top:0;">🔐 Auto Post Studio</h2>
+      <p style="color:var(--muted); font-size:13px; margin-bottom:16px;">Nhập mật khẩu để truy cập bảng điều khiển</p>
+      <input id="lockPasswordInput" type="password" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') unlockWeb()" />
+      <button class="btn btn-primary" style="width:100%;" onclick="unlockWeb()">Mở khóa</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    let uploadedVideo = null;
+    let pollTimer = null;
+    let localTracks = [];
+    let trendingTracks = [];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-tiktok').classList.toggle('hidden', name !== 'tiktok');
+      document.getElementById('tab-music').classList.toggle('hidden', name !== 'music');
+      document.getElementById('tab-shopee').classList.toggle('hidden', name !== 'shopee');
+    }
+
+    function toLocalDatetimeValue(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function setQuickSchedule(minutes) {
+      const d = new Date(Date.now() + minutes * 60 * 1000);
+      document.getElementById('scheduledAt').value = toLocalDatetimeValue(d);
+    }
+
+    function setTomorrowMorning() {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      d.setHours(9, 0, 0, 0);
+      document.getElementById('scheduledAt').value = toLocalDatetimeValue(d);
+    }
+
+    function toggleScheduleInput() {
+      const mode = document.getElementById('scheduleMode').value;
+      const box = document.getElementById('scheduleBox');
+      box.classList.toggle('hidden', mode !== 'later');
+      if (mode === 'later' && !document.getElementById('scheduledAt').value) {
+        setQuickSchedule(5);
+      }
+    }
+
+    // Drag & drop video
+    const dropzone = document.getElementById('dropzone');
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length > 0) {
+        handleFileSelect(e.dataTransfer.files[0]);
+      }
+    });
+
+    async function handleFileSelect(file) {
+      if (!file) return;
+      const dropText = document.getElementById('dropText');
+      const previewWrap = document.getElementById('videoPreviewWrap');
+      const previewPlayer = document.getElementById('videoPreviewPlayer');
+
+      previewPlayer.src = URL.createObjectURL(file);
+      previewWrap.classList.remove('hidden');
+      dropText.innerHTML = `<strong>⏳ Đang tải lên server: ${escapeHtml(file.name)} (${(file.size / 1024 / 1024).toFixed(2)} MB)...</strong>`;
+
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'X-File-Name': encodeURIComponent(file.name) },
+          body: file,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Upload thất bại');
+
+        uploadedVideo = data;
+        dropText.innerHTML = `<strong>✅ Đã sẵn sàng: ${escapeHtml(file.name)}</strong><p>${(data.size / 1024 / 1024).toFixed(2)} MB — Bấm để đổi video khác</p>`;
+        showToast('Tải video lên hàng đợi thành công!');
+      } catch (err) {
+        uploadedVideo = null;
+        previewWrap.classList.add('hidden');
+        dropText.innerHTML = `<strong style="color:#fca5a5;">❌ Lỗi: ${escapeHtml(err.message)}</strong><p>Bấm để thử lại</p>`;
+      }
+    }
+
+    async function startTikTokLogin() {
+      try {
+        const res = await fetch('/api/auth-url');
+        const data = await res.json();
+        if (data.authUrl) {
+          window.open(data.authUrl, '_blank');
+          showToast('Đã mở tab ủy quyền TikTok. Ủy quyền xong hãy copy URL trang đích dán vào ô bên dưới!');
+        }
+      } catch (err) {
+        showToast('Không tạo được link đăng nhập: ' + err.message);
+      }
+    }
+
+    async function submitCallbackUrl() {
+      const callbackUrl = document.getElementById('callbackUrlInput').value.trim();
+      if (!callbackUrl) {
+        showToast('Vui lòng dán đường link sau khi ủy quyền!');
+        return;
+      }
+      try {
+        const res = await fetch('/api/exchange-callback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ callbackUrl }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Lỗi xác nhận callback');
+        document.getElementById('callbackUrlInput').value = '';
+        showToast('🎉 Kết nối tài khoản TikTok thành công!');
+        fetchStatus();
+      } catch (err) {
+        showToast('Lỗi: ' + err.message);
+      }
+    }
+
+    async function logoutTikTok() {
+      await fetch('/api/logout', { method: 'POST' });
+      showToast('Đã ngắt kết nối tài khoản TikTok');
+      fetchStatus();
+    }
+
+    async function saveConfig() {
+      const client_key = document.getElementById('clientKey').value.trim();
+      const client_secret = document.getElementById('clientSecret').value.trim();
+      const redirect_uri = document.getElementById('redirectUri').value.trim();
+      const gemini_api_key = document.getElementById('geminiKey').value.trim();
+      const openai_api_key = document.getElementById('openaiKey').value.trim();
+      const app_password = document.getElementById('appPasswordInput').value.trim();
+
+      const res = await fetch('/api/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ client_key, client_secret, redirect_uri, gemini_api_key, openai_api_key, app_password }),
+      });
+      if (res.ok) {
+        document.getElementById('clientSecret').value = '';
+        document.getElementById('geminiKey').value = '';
+        document.getElementById('openaiKey').value = '';
+        document.getElementById('appPasswordInput').value = '';
+        showToast('Đã lưu cấu hình config.json!');
+        fetchStatus();
+      } else {
+        showToast('Lỗi lưu cấu hình');
+      }
+    }
+
+    let lastAiSuggestions = [];
+    async function generateAiCaptions(append = false) {
+      const prompt = document.getElementById('aiPrompt').value.trim();
+      const style = document.getElementById('aiStyle').value;
+      const btn = document.getElementById('aiSuggestBtn');
+      const box = document.getElementById('aiSuggestionsBox');
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Đang viết...';
+      try {
+        const res = await fetch('/api/ai/suggest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt,
+            style,
+            videoPath: uploadedVideo ? uploadedVideo.videoPath : null,
+          }),
+        });
+        if (res.status === 404) {
+          throw new Error('Hãy khởi động lại "node server.js" trong Terminal để bật API AI!');
+        }
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Lỗi tạo gợi ý');
+
+        const incoming = data.suggestions || [];
+        if (append) {
+          const existingSet = new Set(lastAiSuggestions);
+          const uniqueNew = incoming.filter(t => !existingSet.has(t));
+          lastAiSuggestions = lastAiSuggestions.concat(uniqueNew.length ? uniqueNew : incoming);
+        } else {
+          lastAiSuggestions = incoming;
+        }
+
+        box.innerHTML = lastAiSuggestions.map((text, idx) => `
+          <div onclick="applyAiCaption(${idx})" title="Bấm để dán vào ô Tiêu đề" style="background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; cursor: pointer; transition: border-color 0.15s;" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">
+            <div style="color: #e5e7eb;">${escapeHtml(text)}</div>
+            <div style="margin-top: 6px; font-size: 11.5px; color: var(--accent);">👆 Bấm vào mẫu này để dán ngay</div>
+          </div>
+        `).join('') + `
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:4px;">
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="generateAiCaptions(true)">➕ Tạo thêm</button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="generateAiCaptions(false)">🔄 Làm mới</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleAiSuggestions(false)">🔼 Thu gọn</button>
+          </div>
+        `;
+        toggleAiSuggestions(true);
+        showToast(data.source === 'template'
+          ? `✨ Hiện có ${lastAiSuggestions.length} gợi ý — bấm vào mẫu bất kỳ để dán!`
+          : `✨ AI (${data.source === 'openai' ? 'GPT-4o-mini' : 'Gemini'}) đã tạo ${lastAiSuggestions.length} gợi ý từ video!`);
+      } catch (err) {
+        showToast('Lỗi AI: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Tạo 5 gợi ý';
+      }
+    }
+
+    function toggleAiSuggestions(forceShow = null) {
+      const box = document.getElementById('aiSuggestionsBox');
+      const toggleBtn = document.getElementById('aiToggleBtn');
+      const shouldShow = forceShow !== null ? forceShow : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !shouldShow);
+      toggleBtn.classList.remove('hidden');
+      toggleBtn.textContent = shouldShow ? '🔼 Thu gọn' : '🔽 Mở lại';
+    }
+
+    function applyAiCaption(idx) {
+      if (lastAiSuggestions[idx]) {
+        document.getElementById('postTitle').value = lastAiSuggestions[idx];
+        showToast('Đã dán vào ô Tiêu đề, Mô tả & #Hashtag!');
+      }
+    }
+
+    function appendHashtag(tag) {
+      const ta = document.getElementById('postTitle');
+      const cur = ta.value.trim();
+      if (!cur.includes(tag)) {
+        ta.value = cur ? `${cur} ${tag}` : tag;
+      }
+      ta.focus();
+    }
+
+    async function submitPost() {
+      if (!uploadedVideo) {
+        showToast('Vui lòng chọn hoặc kéo thả file video .mp4 trước!');
+        return;
+      }
+
+      const title = document.getElementById('postTitle').value;
+      const privacy = document.getElementById('postPrivacy').value;
+      const localMusicSel = document.getElementById('localMusicSelect');
+      const localMusicId = localMusicSel.value || null;
+      const musicMode = document.getElementById('musicMode').value;
+      const musicSelect = document.getElementById('musicSelect');
+      const musicSoundId = localMusicId ? null : (musicSelect.value || null);
+      const musicTitle = localMusicId
+        ? localMusicSel.options[localMusicSel.selectedIndex].text
+        : (musicSoundId ? musicSelect.options[musicSelect.selectedIndex].text : null);
+      const mode = document.getElementById('scheduleMode').value;
+      let scheduledAt = null;
+
+      if (mode === 'later') {
+        const val = document.getElementById('scheduledAt').value;
+        if (!val) {
+          showToast('Vui lòng chọn ngày giờ hẹn đăng!');
+          return;
+        }
+        scheduledAt = new Date(val).toISOString();
+      }
+
+      const btn = document.getElementById('submitPostBtn');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/posts', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            videoPath: uploadedVideo.videoPath,
+            fileName: uploadedVideo.fileName,
+            title,
+            privacy,
+            localMusicId,
+            musicMode,
+            musicSoundId,
+            musicTitle,
+            scheduledAt,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Lỗi tạo bài đăng');
+
+        showToast(scheduledAt ? 'Đã lên lịch đăng bài!' : 'Đang bắt đầu đăng video lên TikTok...');
+        uploadedVideo = null;
+        document.getElementById('videoPreviewWrap').classList.add('hidden');
+        document.getElementById('videoPreviewPlayer').src = '';
+        document.getElementById('dropText').innerHTML = '<strong>📁 Chọn hoặc kéo thả video (.mp4) vào đây</strong><p>Hỗ trợ xem trước video trước khi đưa vào hàng đợi</p>';
+        document.getElementById('postTitle').value = '';
+        fetchStatus();
+      } catch (err) {
+        showToast('Lỗi: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function loadLocalMusicLibrary(selectId = null) {
+      try {
+        const res = await fetch('/api/music/library');
+        const data = await res.json();
+        localTracks = data.tracks || [];
+        const sel = document.getElementById('localMusicSelect');
+        const prev = selectId || sel.value;
+        sel.innerHTML = '<option value="">Không ghép nhạc từ Kho — Giữ nguyên video</option>' +
+          localTracks.map(t => `<option value="${escapeHtml(t.id)}">🎵 ${escapeHtml(t.name)} (${(t.size / 1024 / 1024).toFixed(1)} MB)</option>`).join('');
+        if (prev && localTracks.some(t => t.id === prev)) {
+          sel.value = prev;
+        }
+        onLocalMusicChange();
+        renderMusicLibraryGrid();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderMusicLibraryGrid() {
+      const grid = document.getElementById('musicLibraryGrid');
+      if (!localTracks.length) {
+        grid.innerHTML = '<p style="color: var(--muted); font-size: 13px;">Kho nhạc đang trống. Hãy bấm "➕ Thêm nhạc (.mp3 / .mp4)" để lưu bài đầu tiên.</p>';
+        return;
+      }
+      grid.innerHTML = localTracks.map(t => `
+        <div class="music-card">
+          <div class="post-top">
+            <div>
+              <div class="post-title">🎵 ${escapeHtml(t.name)}</div>
+              <div class="post-meta">Nguồn: ${escapeHtml(t.sourceExt || '.mp3')} • ${(t.size / 1024 / 1024).toFixed(2)} MB • Lưu lúc ${new Date(t.createdAt).toLocaleString('vi-VN')}</div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-secondary btn-sm" onclick="useTrackInStudio('${t.id}')">Dùng bài này</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteLocalMusicById('${t.id}')">Xóa</button>
+            </div>
+          </div>
+          <audio controls src="/api/music/file/${encodeURIComponent(t.id)}" style="width:100%; height:36px; margin-top:6px;"></audio>
+        </div>
+      `).join('');
+    }
+
+    function useTrackInStudio(id) {
+      document.getElementById('localMusicSelect').value = id;
+      onLocalMusicChange();
+      document.querySelectorAll('.tab-btn')[0].click();
+      showToast('Đã chọn bài nhạc trong TikTok Studio!');
+    }
+
+    async function uploadToMusicLibrary(file) {
+      if (!file) return;
+      showToast(`⏳ Đang lưu "${file.name}" vào Kho nhạc...`);
+      try {
+        const res = await fetch('/api/music/library', {
+          method: 'POST',
+          headers: { 'X-File-Name': encodeURIComponent(file.name) },
+          body: file,
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Lỗi thêm nhạc');
+        showToast(`✅ Đã lưu "${data.track.name}" vào Kho nhạc!`);
+        await loadLocalMusicLibrary(data.track.id);
+      } catch (err) {
+        showToast('Lỗi thêm nhạc: ' + err.message);
+      }
+    }
+
+    function onLocalMusicChange() {
+      const id = document.getElementById('localMusicSelect').value;
+      const box = document.getElementById('localMusicPreviewBox');
+      const delBtn = document.getElementById('deleteLocalMusicBtn');
+      const audio = document.getElementById('localMusicAudio');
+      if (id) {
+        audio.src = '/api/music/file/' + encodeURIComponent(id);
+        box.classList.remove('hidden');
+        delBtn.classList.remove('hidden');
+      } else {
+        audio.pause();
+        audio.src = '';
+        box.classList.add('hidden');
+        delBtn.classList.add('hidden');
+      }
+    }
+
+    async function deleteLocalMusic() {
+      const id = document.getElementById('localMusicSelect').value;
+      if (id) await deleteLocalMusicById(id);
+    }
+
+    async function deleteLocalMusicById(id) {
+      await fetch('/api/music/library/' + encodeURIComponent(id), { method: 'DELETE' });
+      showToast('Đã xóa bài nhạc khỏi Kho');
+      loadLocalMusicLibrary();
+    }
+
+    async function loadTrendingMusic() {
+      showToast('Đang tải danh sách nhạc thịnh hành từ TikTok...');
+      try {
+        const res = await fetch('/api/music/trending');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Không tải được danh sách nhạc');
+        trendingTracks = data.tracks || [];
+        const sel = document.getElementById('musicSelect');
+        sel.innerHTML = '<option value="">Không dùng nhạc CML</option>' +
+          trendingTracks.map(t => {
+            const artist = t.artist || (Array.isArray(t.artists) ? t.artists.join(', ') : '');
+            const label = `${t.title || 'Track'}${artist ? ' - ' + artist : ''} (${t.duration || '?'}s)`;
+            return `<option value="${escapeHtml(t.song_clip_id)}">${escapeHtml(label)}</option>`;
+          }).join('');
+        showToast(`Đã tải ${trendingTracks.length} bài nhạc bản quyền TikTok!`);
+      } catch (err) {
+        showToast('Lỗi tải nhạc: ' + err.message);
+      }
+    }
+
+    function onMusicChange() {
+      const id = document.getElementById('musicSelect').value;
+      const box = document.getElementById('musicPreviewBox');
+      const audio = document.getElementById('musicAudio');
+      const track = trendingTracks.find(t => String(t.song_clip_id) === String(id));
+      if (track && track.preview_url) {
+        audio.src = track.preview_url;
+        box.classList.remove('hidden');
+      } else {
+        audio.pause();
+        audio.src = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    async function deletePost(id) {
+      await fetch('/api/posts/' + encodeURIComponent(id), { method: 'DELETE' });
+      fetchStatus();
+    }
+
+    function statusBadge(status) {
+      switch (status) {
+        case 'published': return '<span class="badge badge-success">Thành công</span>';
+        case 'processing': return '<span class="badge badge-warning">Đang xử lý</span>';
+        case 'uploading': return '<span class="badge badge-warning">Đang tải lên</span>';
+        case 'scheduled': return '<span class="badge badge-muted">Đã hẹn giờ</span>';
+        case 'failed': return '<span class="badge badge-danger">Thất bại</span>';
+        default: return `<span class="badge badge-muted">${status}</span>`;
+      }
+    }
+
+    function renderPosts(posts) {
+      const list = document.getElementById('postList');
+      if (!posts || posts.length === 0) {
+        list.innerHTML = '<p style="color: var(--muted); font-size: 13px;">Chưa có bài đăng nào. Hãy tải video lên ở cột bên trái.</p>';
+        return;
+      }
+
+      list.innerHTML = posts.map(p => `
+        <div class="post-item">
+          <div class="post-top">
+            <div class="post-title">${escapeHtml(p.title)}</div>
+            ${statusBadge(p.status)}
+          </div>
+          <div class="post-meta">
+            📁 ${escapeHtml(p.fileName)} • 🔒 ${escapeHtml(p.privacy)}
+            ${p.musicTitle ? ` • 🎵 ${escapeHtml(p.musicTitle)}` : ''}
+            ${p.scheduledAt ? ` • ⏰ Hẹn: ${new Date(p.scheduledAt).toLocaleString('vi-VN')}` : ''}
+          </div>
+          <div class="post-progress">${escapeHtml(p.progress || '')}</div>
+          ${p.publishId ? `<div class="post-meta" style="margin-top:4px;">Publish ID: <code>${escapeHtml(p.publishId)}</code></div>` : ''}
+          ${p.error ? `<div class="post-error">❌ ${escapeHtml(p.error)}</div>` : ''}
+          <div style="margin-top: 8px; text-align: right;">
+            <button class="btn btn-secondary btn-sm" onclick="deletePost('${p.id}')">Xóa</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+
+        const connBadge = document.getElementById('connBadge');
+        const headerStatus = document.getElementById('headerStatus');
+        const accountBox = document.getElementById('accountBox');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        if (data.connected && data.account) {
+          connBadge.className = 'badge badge-success';
+          connBadge.textContent = 'Đã kết nối';
+          headerStatus.innerHTML = '<span class="badge badge-success">● TikTok sẵn sàng</span>';
+          accountBox.classList.remove('hidden');
+          logoutBtn.classList.remove('hidden');
+          document.getElementById('openIdText').textContent = data.account.openId || '-';
+          document.getElementById('scopeText').textContent = data.account.scope || '-';
+          document.getElementById('savedAtText').textContent = data.account.savedAt
+            ? new Date(data.account.savedAt).toLocaleString('vi-VN')
+            : '-';
+        } else {
+          connBadge.className = 'badge badge-warning';
+          connBadge.textContent = 'Chưa kết nối';
+          headerStatus.innerHTML = '<span class="badge badge-warning">○ Chưa kết nối TikTok</span>';
+          accountBox.classList.add('hidden');
+          logoutBtn.classList.add('hidden');
+        }
+
+        if (document.activeElement.id !== 'clientKey' && data.config) {
+          document.getElementById('clientKey').value = data.config.client_key || '';
+          document.getElementById('redirectUri').value = data.config.redirect_uri || '';
+        }
+        const aiBadge = document.getElementById('aiModeBadge');
+        if (data.config && data.config.has_gemini_key) {
+          aiBadge.className = 'badge badge-success';
+          aiBadge.textContent = 'Gemini AI đang bật';
+        } else if (data.config && data.config.has_openai_key) {
+          aiBadge.className = 'badge badge-success';
+          aiBadge.textContent = 'OpenAI Vision đang bật';
+        } else {
+          aiBadge.className = 'badge badge-muted';
+          aiBadge.textContent = 'Chế độ mẫu nhanh';
+        }
+
+        renderPosts(data.posts);
+
+        const hasActive = (data.posts || []).some(p => p.status === 'uploading' || p.status === 'scheduled');
+        if (hasActive && !pollTimer) {
+          pollTimer = setInterval(fetchStatus, 3000);
+        } else if (!hasActive && pollTimer) {
+          clearInterval(pollTimer);
+          pollTimer = null;
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function checkLockAndInit() {
+      try {
+        const res = await fetch('/api/auth/session');
+        const data = await res.json();
+        if (data.required && !data.authenticated) {
+          document.getElementById('lockScreen').classList.remove('hidden');
+          return;
+        }
+      } catch {}
+      document.getElementById('lockScreen').classList.add('hidden');
+      fetchStatus();
+      loadLocalMusicLibrary();
+    }
+
+    async function unlockWeb() {
+      const password = document.getElementById('lockPasswordInput').value;
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        document.getElementById('lockScreen').classList.add('hidden');
+        fetchStatus();
+        loadLocalMusicLibrary();
+      } else {
+        showToast('❌ Mật khẩu không đúng!');
+      }
+    }
+
+    checkLockAndInit();
+  </script>
+</body>
+</html>

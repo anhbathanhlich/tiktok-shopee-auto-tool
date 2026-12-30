@@ -1,0 +1,8 @@
+node_modules/
+tokens.json
+config.json
+posts.json
+music-library.json
+uploads/
+music-library/
+.env
